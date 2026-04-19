@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Dashboard Pessoal — FDVP</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;600;700&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#09090f;color:#e2e8f0;font-family:'Barlow',sans-serif;min-height:100vh;font-size:14px}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:#09090f}::-webkit-scrollbar-thumb{background:#1e2a3a;border-radius:3px}
+
+/* ── HEADER ── */
+.hdr{background:linear-gradient(135deg,#0f1623,#09090f);border-bottom:1px solid #1e2a3a;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;position:sticky;top:0;z-index:200}
+.hdr-brand{display:flex;align-items:center;gap:12px}
+.hdr-logo{background:linear-gradient(135deg,#00b1ea,#0090c8);border-radius:8px;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:13px;color:#fff;flex-shrink:0}
+.hdr-title{font-family:'Oswald',sans-serif;font-size:19px;font-weight:600;color:#f1f5f9;letter-spacing:.5px}
+.hdr-sub{font-size:10px;color:#475569;letter-spacing:.8px;text-transform:uppercase;margin-top:1px}
+.hdr-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.btn{border-radius:7px;padding:7px 14px;cursor:pointer;font-size:11px;font-family:'Barlow',sans-serif;font-weight:700;letter-spacing:.5px;border:none;transition:all .2s;text-transform:uppercase}
+.btn-blue{background:#00b1ea22;border:1px solid #00b1ea55;color:#00b1ea}.btn-blue:hover{background:#00b1ea33}
+.btn-grey{background:#1e2a3a;border:1px solid #2d3f55;color:#64748b}.btn-grey:hover{border-color:#00b1ea;color:#00b1ea}
+.last-info{font-size:11px;color:#334155;text-align:right}
+
+/* ── UPLOAD ── */
+#upload-screen{display:flex;align-items:center;justify-content:center;min-height:80vh;padding:32px}
+.drop-zone{border:2px dashed #1e3a5f;border-radius:18px;padding:60px 44px;text-align:center;max-width:480px;width:100%;cursor:pointer;background:linear-gradient(135deg,#0f1e30,#0f1623);transition:all .3s}
+.drop-zone.over{border-color:#00b1ea;background:#00b1ea08;box-shadow:0 0 60px #00b1ea15;transform:scale(1.01)}
+.drop-icon{font-size:54px;display:block;margin-bottom:18px}
+.drop-title{font-family:'Oswald',sans-serif;font-size:26px;color:#f1f5f9;margin-bottom:10px;letter-spacing:.5px}
+.drop-sub{font-size:13px;color:#64748b;line-height:1.8;margin-bottom:24px}
+.drop-hint{font-size:11px;color:#334155;border-top:1px solid #1e2a3a;padding-top:14px;margin-top:18px;line-height:2}
+input[type=file]{display:none}
+
+/* ── GRID VIEW ── */
+#grid-view{display:none;padding:20px 24px}
+.grid-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.grid-title{font-family:'Oswald',sans-serif;font-size:18px;color:#f1f5f9;letter-spacing:.5px}
+.exec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.exec-card{background:#0f1623;border:1px solid #1e2a3a;border-radius:12px;padding:18px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.exec-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tc,#374151)}
+.exec-card:hover{border-color:#00b1ea55;transform:translateY(-2px);box-shadow:0 8px 32px #00b1ea0a}
+.ec-rank{font-family:'Oswald',sans-serif;font-size:13px;color:#334155;margin-bottom:8px;letter-spacing:.5px}
+.ec-name{font-family:'Barlow Condensed',sans-serif;font-size:17px;font-weight:700;color:#f1f5f9;margin-bottom:2px;line-height:1.2}
+.ec-hub{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:.8px;margin-bottom:12px}
+.ec-perf{font-family:'Oswald',sans-serif;font-size:36px;font-weight:700;line-height:1;margin-bottom:4px}
+.ec-tier{font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:14px}
+.ec-bars{display:flex;flex-direction:column;gap:5px}
+.ec-bar-row{display:flex;align-items:center;gap:7px;font-size:10px;color:#475569}
+.ec-bar-row span:first-child{width:55px;text-align:right;flex-shrink:0}
+.ec-bar-wrap{flex:1;background:#1a2535;border-radius:3px;height:5px;overflow:hidden}
+.ec-bar-fill{height:100%;border-radius:3px;transition:width .8s ease}
+.ec-bar-val{width:28px;flex-shrink:0;color:#64748b;font-size:10px}
+
+/* ── PERSONAL VIEW ── */
+#personal-view{display:none;padding:20px 24px}
+.pv-back{display:flex;align-items:center;gap:8px;font-size:12px;color:#475569;cursor:pointer;margin-bottom:16px;width:fit-content;transition:color .2s}
+.pv-back:hover{color:#00b1ea}
+.pv-hero{background:linear-gradient(135deg,#0f1e30,#0f1623);border:1px solid #1e2a3a;border-radius:14px;padding:22px 24px;margin-bottom:16px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.pv-avatar{width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,var(--tc,#00b1ea),#0f1623);display:flex;align-items:center;justify-content:center;font-family:'Oswald',sans-serif;font-size:22px;font-weight:700;color:#fff;flex-shrink:0;border:2px solid var(--tc,#00b1ea)}
+.pv-info{flex:1;min-width:150px}
+.pv-name{font-family:'Oswald',sans-serif;font-size:22px;font-weight:600;color:#f1f5f9;letter-spacing:.3px}
+.pv-meta{font-size:11px;color:#475569;text-transform:uppercase;letter-spacing:.8px;margin-top:2px}
+.pv-tier{font-size:12px;font-weight:700;letter-spacing:.5px;margin-top:6px}
+.pv-perf-block{text-align:center;flex-shrink:0}
+.pv-perf-val{font-family:'Oswald',sans-serif;font-size:54px;font-weight:700;line-height:1}
+.pv-perf-lbl{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+
+/* KPI gauges */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.kpi-gauge{background:#0f1623;border:1px solid #1e2a3a;border-radius:12px;padding:14px;text-align:center}
+.kpi-g-label{font-size:9px;color:#475569;text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:10px}
+.kpi-g-canvas{position:relative;width:90px;height:90px;margin:0 auto 8px}
+.kpi-g-canvas canvas{position:absolute;top:0;left:0}
+.kpi-g-val{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-family:'Oswald',sans-serif;font-size:18px;font-weight:700;line-height:1;text-align:center}
+.kpi-g-sub{font-size:10px;color:#475569}
+
+/* TABS */
+.tabs{display:flex;gap:2px;border-bottom:1px solid #1e2a3a;margin-bottom:16px;overflow-x:auto}
+.tab-btn{background:none;border:none;cursor:pointer;padding:9px 18px;font-size:11px;font-weight:700;letter-spacing:1.2px;color:#475569;border-bottom:2px solid transparent;transition:all .2s;font-family:'Barlow',sans-serif;white-space:nowrap;text-transform:uppercase}
+.tab-btn.active{color:#00b1ea;border-bottom-color:#00b1ea}
+.tab-pane{display:none}.tab-pane.active{display:block}
+
+/* BOXES */
+.box{background:#0f1623;border:1px solid #1e2a3a;border-radius:12px;padding:18px;margin-bottom:14px}
+.box-title{font-size:10px;color:#475569;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;margin-bottom:4px}
+.box-sub{font-size:11px;color:#334155;margin-bottom:14px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+@media(max-width:680px){.two-col{grid-template-columns:1fr}.pv-hero{flex-direction:column;text-align:center}}
+
+/* BREAKDOWN TABLE */
+.bk-table{width:100%;border-collapse:collapse;font-size:12px}
+.bk-table th{padding:8px 12px;text-align:left;font-size:9px;color:#334155;letter-spacing:1.2px;text-transform:uppercase;border-bottom:1px solid #1e2a3a;font-weight:700}
+.bk-table td{padding:9px 12px;border-bottom:1px solid #0f1623}
+.bk-table tr:last-child td{border-bottom:none}
+.bk-table tr:nth-child(even) td{background:#0a0f18}
+
+/* ACTIONS */
+.action-list{display:flex;flex-direction:column;gap:8px}
+.action-item{display:flex;gap:10px;background:#0a1020;border:1px solid #1a2535;border-radius:8px;padding:10px 13px;font-size:12px;color:#94a3b8;line-height:1.6;align-items:flex-start}
+.action-icon{font-size:18px;flex-shrink:0;margin-top:1px}
+.posture-box{background:#0a1020;border-left:3px solid var(--tc,#00b1ea);border-radius:0 8px 8px 0;padding:10px 14px;font-size:12px;color:#94a3b8;line-height:1.8;margin-bottom:14px}
+
+/* ── SIMULATOR ── */
+.sim-scenario-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.sim-scenario-btn{background:#0a1020;border:1px solid #1a2535;border-radius:6px;padding:6px 14px;font-size:11px;font-weight:700;cursor:pointer;color:#64748b;transition:all .2s;font-family:'Barlow',sans-serif;letter-spacing:.5px}
+.sim-scenario-btn:hover{border-color:#00b1ea;color:#00b1ea}
+.sim-scenario-btn.active{background:#00b1ea18;border-color:#00b1ea;color:#00b1ea}
+.sim-result{background:linear-gradient(135deg,#0f1e30,#0f1623);border:1px solid #1e3a5f;border-radius:12px;padding:18px;margin-bottom:16px;text-align:center}
+.sim-result-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;margin-bottom:4px}
+.sim-result-val{font-family:'Oswald',sans-serif;font-size:56px;font-weight:700;line-height:1;transition:color .3s}
+.sim-result-delta{font-size:13px;font-weight:600;margin-top:4px}
+.sim-thresholds{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.sim-thresh{background:#0a1020;border:1px solid #1a2535;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:600}
+.sim-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.sim-grid{grid-template-columns:1fr}}
+.sim-card{background:#0a1020;border:1px solid #1a2535;border-radius:10px;padding:14px}
+.sim-card-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sim-card-label{font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.sim-card-val{font-family:'Oswald',sans-serif;font-size:18px;font-weight:700}
+.sim-slider-wrap{display:flex;flex-direction:column;gap:8px}
+.sim-slider-row{display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b}
+.sim-slider-row label{width:70px;flex-shrink:0;font-size:10px;text-align:right;color:#475569}
+.sim-slider-row input[type=range]{flex:1;accent-color:#00b1ea;cursor:pointer;height:4px}
+.sim-slider-row .sval{width:44px;text-align:right;color:#e2e8f0;font-weight:600;font-size:11px}
+.sim-impact{font-size:10px;color:#334155;text-align:center;margin-top:8px;padding-top:8px;border-top:1px solid #1a2535}
+.sim-mini-bar{background:#1a2535;border-radius:3px;height:6px;overflow:hidden;margin-top:4px}
+.sim-mini-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.sim-weight{font-size:9px;color:#334155;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px;font-weight:700}
+.need-box{background:#0a1020;border:1px solid #1a2535;border-radius:8px;padding:12px 14px;margin-top:8px;font-size:11px;color:#64748b;line-height:1.8}
+.need-box strong{color:#e2e8f0}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-brand">
+    <div class="hdr-logo">MP</div>
+    <div>
+      <div class="hdr-title">DASHBOARD PESSOAL — FDVP</div>
+      <div class="hdr-sub">Simulador de MÁXIMO · Diagnóstico Individual</div>
+    </div>
+  </div>
+  <div class="hdr-actions">
+    <div class="last-info" id="last-info" style="display:none"></div>
+    <button class="btn btn-blue" onclick="document.getElementById('fi').click()">⬆ Carregar CSV</button>
+    <button class="btn btn-grey" id="btn-reset" onclick="resetAll()" style="display:none">← Voltar à grade</button>
+    <input type="file" id="fi" accept=".csv" onchange="handleFile(this.files[0])"/>
+  </div>
+</div>
+
+<!-- UPLOAD -->
+<div id="upload-screen">
+  <div class="drop-zone" id="dz" onclick="document.getElementById('fi').click()">
+    <span class="drop-icon">👤</span>
+    <div class="drop-title">Dashboard Pessoal</div>
+    <div class="drop-sub">Carregue o CSV do Diário de Bordo para ver o perfil individual de cada executivo com simulador de MÁXIMO.</div>
+    <button class="btn btn-blue" style="pointer-events:none;padding:9px 22px;font-size:12px">Selecionar CSV</button>
+    <div class="drop-hint">
+      Google Sheets → Arquivo → Fazer download → CSV<br/>
+      ✔ Tudo processado localmente — nenhum dado enviado a servidores.
+    </div>
+  </div>
+</div>
+
+<!-- GRID VIEW -->
+<div id="grid-view">
+  <div class="grid-header">
+    <div class="grid-title">Selecione um Executivo</div>
+    <div style="font-size:11px;color:#475569" id="grid-sub"></div>
+  </div>
+  <div class="exec-grid" id="exec-grid"></div>
+</div>
+
+<!-- PERSONAL VIEW -->
+<div id="personal-view">
+  <div class="pv-back" onclick="showGrid()">← Voltar à equipe</div>
+  <!-- hero -->
+  <div class="pv-hero" id="pv-hero"></div>
+  <!-- gauges -->
+  <div class="kpi-row" id="kpi-row"></div>
+  <!-- tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('perfil',this)">👤 Perfil & Habilidades</button>
+    <button class="tab-btn" onclick="switchTab('diagnostico',this)">🔍 Diagnóstico</button>
+    <button class="tab-btn" onclick="switchTab('simulador',this)">⚡ Simulador de MÁXIMO</button>
+  </div>
+  <div id="tab-perfil" class="tab-pane active"></div>
+  <div id="tab-diagnostico" class="tab-pane"></div>
+  <div id="tab-simulador" class="tab-pane"></div>
+</div>
+
+<script>
+// ═══════════════════ CONSTANTS ═══════════════════
+const WEIGHTS = { conquista:0.10, mas:0.30, tpv:0.35, pricing:0.25 };
+const TAKE_DEB = 0.013, TAKE_CRED = 0.033, TAKE_PARC = 0.056;
+const MAS_MULT = [0, 0, 0.75, 2, 2.5, 3]; // index = faixa number
+const GC='#1a2535', TC='#475569';
+
+// ═══════════════════ UTILS ═══════════════════
+const parseCur = s => { if(!s||s==='-') return 0; return parseFloat(s.replace(/[R$\s.]/g,'').replace(',','.'))||0; };
+const parseN = s => { if(!s||s==='-') return 0; return parseFloat(s)||0; };
+const avg = (a,k) => Math.round(a.reduce((s,d)=>s+parseN(d[k]),0)/(a.length||1));
+const fmtCur = v => v>=1e6?'R$ '+(v/1e6).toFixed(2)+'M':'R$ '+(v/1e3).toFixed(0)+'K';
+const firstName = n => (n||'').split(' ')[0];
+const firstTwo = n => (n||'').split(' ').slice(0,2).join(' ');
+const clamp = (v,min,max) => Math.min(max,Math.max(min,v));
+
+function tierInfo(v) {
+  if(v>=100) return {label:'🟢 Referência ≥100%',color:'#00d97e',posture:'Reconhecer publicamente. Manter ritmo. Desafiar com novos objetivos e ampliar protagonismo no time.'};
+  if(v>=90)  return {label:'🟢 Em Dia 90–99%',color:'#00b89a',posture:'Ajuste fino nos indicadores específicos abaixo da meta. Check-in semanal de acompanhamento.'};
+  if(v>=70)  return {label:'🟡 Atenção 70–89%',color:'#f5c842',posture:'Direcionamento com análise de gaps. Check-in no mínimo 3x/semana. Identificar a trava principal.'};
+  if(v>=50)  return {label:'🔴 Crítico 50–69%',color:'#f97316',posture:'Intervenção estruturada com plano de ação formalizado. Acompanhamento próximo e daily check-in.'};
+  return       {label:'🔴 Urgente <50%',color:'#ef4444',posture:'Diagnóstico antes de cobrar. Plano de ação imediato + check-in diário. Avaliar contexto externo antes de qualquer cobrança.'};
+}
+function atgColor(v) {
+  if(v>=100) return '#00d97e'; if(v>=90) return '#00b89a'; if(v>=70) return '#f5c842'; if(v>=50) return '#f97316'; return '#ef4444';
+}
+
+// ═══════════════════ CSV PARSE ═══════════════════
+function parseCSV(txt) {
+  const lines = txt.trim().split(/\r?\n/);
+  const hdrs = lines[0].replace(/^\uFEFF/,'').split(',').map(h=>h.trim());
+  return lines.slice(1).map(line=>{
+    const cols=[]; let cur=''; let q=false;
+    for(const c of line){if(c==='"'){q=!q;continue;}if(c===','&&!q){cols.push(cur.trim());cur='';continue;}cur+=c;}
+    cols.push(cur.trim());
+    const o={}; hdrs.forEach((h,i)=>o[h]=cols[i]||''); return o;
+  }).filter(r=>r.NOME&&r.NOME.trim()!=='');
+}
+
+// ═══════════════════ DATA PROCESSING ═══════════════════
+function processRow(r) {
+  const d = {
+    ...r,
+    ATG_PERFORMANCE: parseN(r.ATG_PERFORMANCE),
+    ATG_CONQUISTA:   parseN(r.ATG_CONQUISTA),
+    ATG_POINT:       parseN(r.ATG_POINT),
+    ATG_PIX:         parseN(r.ATG_PIX),
+    ATG_MAS:         parseN(r.ATG_MAS),
+    ATG_TPV:         parseN(r.ATG_TPV),
+    ATG_PRI_FINAL:   parseN(r.ATG_PRI_FINAL),
+    ATG_PRI_TPV:     parseN(r.ATG_PRI_TPV),
+    QTD_CONQUISTA:   parseN(r.QTD_CONQUISTA),
+    M_CONQUISTA:     parseN(r.M_CONQUISTA),
+    QTD_PIX:         parseN(r.QTD_PIX),
+    M_CHAVE_PIX:     parseN(r.M_CHAVE_PIX),
+    MAS_FAIXA_1:     parseN(r.MAS_FAIXA_1),
+    MAS_FAIXA_2:     parseN(r.MAS_FAIXA_2),
+    MAS_FAIXA_3:     parseN(r.MAS_FAIXA_3),
+    MAS_FAIXA_4:     parseN(r.MAS_FAIXA_4),
+    MAS_FAIXA_5:     parseN(r.MAS_FAIXA_5),
+    TOTAL_MAS:       parseN(r.TOTAL_MAS),
+    TOTAL_MAS_POND:  parseN(r.TOTAL_MAS_POND),
+    M_MAS:           parseN(r.M_MAS),
+    TPV_DEBITO:      parseCur(r.TPV_DEBITO),
+    TPV_DEBITO_POND: parseCur(r.TPV_DEBITO_POND),
+    TPV_CREDITO1X:   parseCur(r.TPV_CREDITO1X),
+    TPV_CREDITO1X_POND: parseCur(r.TPV_CREDITO1X_POND),
+    TPV_PARCELADO:   parseCur(r.TPV_PARCELADO),
+    TPV_PARCELADO_POND: parseCur(r.TPV_PARCELADO_POND),
+    TPV_TOTAL:       parseCur(r.TPV_TOTAL),
+    M_TPV:           parseCur(r.M_TPV),
+  };
+  // Derive ATG_PRICING from formula: PERF = conq*0.10 + mas*0.30 + tpv*0.35 + pricing*0.25
+  d.ATG_PRICING = Math.max(0, Math.round(
+    (d.ATG_PERFORMANCE - d.ATG_CONQUISTA*0.10 - d.ATG_MAS*0.30 - d.ATG_TPV*0.35) / 0.25
+  ));
+  // Estimate M_PRICING using current mix take-rates
+  const currentReceita = d.TPV_DEBITO*TAKE_DEB + d.TPV_CREDITO1X*TAKE_CRED + d.TPV_PARCELADO*TAKE_PARC;
+  d.M_PRICING = d.ATG_PRICING > 0 ? currentReceita / (d.ATG_PRICING/100) : d.M_TPV * 0.045;
+  d.CURRENT_RECEITA = currentReceita;
+  return d;
+}
+
+// ═══════════════════ DRAG & DROP ═══════════════════
+const dz = document.getElementById('dz');
+dz.addEventListener('dragover', e=>{e.preventDefault();dz.classList.add('over');});
+dz.addEventListener('dragleave', ()=>dz.classList.remove('over'));
+dz.addEventListener('drop', e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f)handleFile(f);});
+
+let allData = [];
+function handleFile(file) {
+  if(!file||!file.name.toLowerCase().endsWith('.csv')){alert('Envie um arquivo .csv');return;}
+  const r=new FileReader(); r.onload=e=>initDash(e.target.result,file.name); r.readAsText(file,'UTF-8');
+}
+function initDash(txt, fname) {
+  const raw = parseCSV(txt);
+  if(!raw.length){alert('CSV vazio ou inválido.');return;}
+  allData = raw.map(processRow).sort((a,b)=>b.ATG_PERFORMANCE-a.ATG_PERFORMANCE);
+  document.getElementById('upload-screen').style.display='none';
+  document.getElementById('last-info').style.display='block';
+  document.getElementById('last-info').innerHTML=`<div>${fname}</div><div>${new Date().toLocaleString('pt-BR')}</div>`;
+  document.getElementById('btn-reset').style.display='block';
+  showGrid();
+}
+
+// ═══════════════════ GRID VIEW ═══════════════════
+function showGrid() {
+  document.getElementById('personal-view').style.display='none';
+  document.getElementById('grid-view').style.display='block';
+  renderGrid();
+}
+
+function renderGrid() {
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('grid-sub').textContent=`${allData.length} executivos · clique para ver o perfil completo`;
+  document.getElementById('exec-grid').innerHTML = allData.map((d,i)=>{
+    const t = tierInfo(d.ATG_PERFORMANCE);
+    return `<div class="exec-card" style="--tc:${t.color}" onclick="showPerson(${i})">
+      <div class="ec-rank">${medals[i]||'#'+(i+1)} · Rank ${i+1}</div>
+      <div class="ec-name">${firstTwo(d.NOME)}</div>
+      <div class="ec-hub">${d.HUB||''} · ${d.CARGO||'Executivo'}</div>
+      <div class="ec-perf" style="color:${t.color}">${d.ATG_PERFORMANCE}%</div>
+      <div class="ec-tier" style="color:${t.color}">${t.label}</div>
+      <div class="ec-bars">
+        ${[['Conquista',d.ATG_CONQUISTA],['MAS',d.ATG_MAS],['TPV',d.ATG_TPV],['PRI',d.ATG_PRI_FINAL]].map(([l,v])=>`
+          <div class="ec-bar-row">
+            <span>${l}</span>
+            <div class="ec-bar-wrap"><div class="ec-bar-fill" style="width:${Math.min(v,100)}%;background:${atgColor(v)}"></div></div>
+            <span class="ec-bar-val">${v}%</span>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════ PERSONAL VIEW ═══════════════════
+let currentCharts={}, currentPerson=null;
+
+function showPerson(idx) {
+  currentPerson = allData[idx];
+  document.getElementById('grid-view').style.display='none';
+  document.getElementById('personal-view').style.display='block';
+  Object.values(currentCharts).forEach(c=>{try{c.destroy();}catch(e){}});
+  currentCharts={};
+  renderHero(currentPerson);
+  renderGauges(currentPerson);
+  renderPerfil(currentPerson);
+  renderDiagnostico(currentPerson);
+  renderSimulador(currentPerson);
+  switchTab('perfil', document.querySelector('.tab-btn'));
+}
+
+function renderHero(d) {
+  const t = tierInfo(d.ATG_PERFORMANCE);
+  const initials = d.NOME.split(' ').slice(0,2).map(n=>n[0]).join('');
+  document.getElementById('pv-hero').style.setProperty('--tc',t.color);
+  document.getElementById('pv-hero').innerHTML=`
+    <div class="pv-avatar" style="background:linear-gradient(135deg,${t.color}33,#0f1623);border-color:${t.color}">${initials}</div>
+    <div class="pv-info">
+      <div class="pv-name">${d.NOME.split(' ').slice(0,3).join(' ')}</div>
+      <div class="pv-meta">${d.HUB||''} · ${d.CARGO||'Executivo'} · ${d.REGIONAL||''}</div>
+      <div class="pv-tier" style="color:${t.color}">${t.label}</div>
+    </div>
+    <div class="pv-perf-block">
+      <div class="pv-perf-val" style="color:${t.color}">${d.ATG_PERFORMANCE}%</div>
+      <div class="pv-perf-lbl">ATG Performance</div>
+    </div>`;
+}
+
+function renderGauges(d) {
+  const kpis=[
+    {label:'Conquista',val:d.ATG_CONQUISTA,sub:`${d.QTD_CONQUISTA}/${d.M_CONQUISTA} sellers`},
+    {label:'MAS',val:d.ATG_MAS,sub:`${d.TOTAL_MAS_POND||0}/${d.M_MAS} pond.`},
+    {label:'TPV',val:d.ATG_TPV,sub:`${fmtCur(d.TPV_TOTAL)} / ${fmtCur(d.M_TPV)}`},
+    {label:'Pricing',val:d.ATG_PRICING,sub:`Estimado pelo mix`},
+    {label:'PRI Final',val:d.ATG_PRI_FINAL,sub:'Ativação de sellers'},
+    {label:'PRI TPV',val:d.ATG_PRI_TPV,sub:'Volume pós-conquista'},
+  ];
+  document.getElementById('kpi-row').innerHTML = kpis.map((k,i)=>`
+    <div class="kpi-gauge">
+      <div class="kpi-g-label">${k.label}</div>
+      <div class="kpi-g-canvas" style="width:90px;height:90px">
+        <canvas id="gc${i}" width="90" height="90"></canvas>
+        <div class="kpi-g-val" style="color:${atgColor(k.val)}">${k.val}%</div>
+      </div>
+      <div class="kpi-g-sub">${k.sub}</div>
+    </div>`).join('');
+
+  kpis.forEach((k,i)=>{
+    const pct = clamp(k.val,0,200)/200;
+    const c = atgColor(k.val);
+    const ctx = document.getElementById('gc'+i).getContext('2d');
+    currentCharts['gc'+i]=new Chart(ctx,{type:'doughnut',data:{datasets:[{
+      data:[pct*100,(100-pct*100)],
+      backgroundColor:[c+'cc','#1a2535'],borderWidth:0,
+    }]},options:{cutout:'78%',plugins:{legend:{display:false},tooltip:{enabled:false}},
+      animation:{animateRotate:true,duration:800}}});
+  });
+}
+
+// ═══ TAB: PERFIL ═══
+function renderPerfil(d) {
+  const t = tierInfo(d.ATG_PERFORMANCE);
+  // Skill radar data derived from performance KPIs
+  const skills = {
+    'Prospecção': clamp(d.ATG_CONQUISTA,0,200),
+    'Ativação': clamp(d.ATG_PRI_FINAL,0,200),
+    'Cross-sell': clamp(d.ATG_MAS,0,200),
+    'Volume': clamp(d.ATG_TPV,0,200),
+    'Rentabilidade': clamp(d.ATG_PRICING,0,200),
+    'Engajamento': clamp(d.ATG_PRI_TPV,0,200),
+  };
+
+  const totalTPV = d.TPV_TOTAL || 1;
+  const pctDeb  = Math.round(d.TPV_DEBITO/totalTPV*100);
+  const pctCred = Math.round(d.TPV_CREDITO1X/totalTPV*100);
+  const pctParc = Math.round(d.TPV_PARCELADO/totalTPV*100);
+
+  document.getElementById('tab-perfil').innerHTML=`
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">Mapa de Habilidades</div>
+        <div class="box-sub">Derivado dos atingimentos do mês corrente</div>
+        <canvas id="radar-chart" height="220"></canvas>
+      </div>
+      <div class="box">
+        <div class="box-title">Composição do MÁXIMO</div>
+        <div class="box-sub">Peso de cada pilar na remuneração variável</div>
+        <canvas id="peso-chart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="box">
+        <div class="box-title">Detalhamento — Conquista</div>
+        <div class="box-sub">Point (peso 70%) + PIX (peso 30%)</div>
+        <table class="bk-table">
+          <tr><th>Tipo</th><th>Real</th><th>Meta</th><th>ATG</th></tr>
+          <tr><td>Point Smart 2 (70%)</td><td>${d.QTD_CONQUISTA}</td><td>${d.M_CONQUISTA}</td><td style="color:${atgColor(d.ATG_POINT)};font-weight:700">${d.ATG_POINT||'-'}%</td></tr>
+          <tr><td>Chave PIX (30%)</td><td>${d.QTD_PIX||'-'}</td><td>${d.M_CHAVE_PIX||'-'}</td><td style="color:${atgColor(d.ATG_PIX)};font-weight:700">${d.ATG_PIX||'-'}%</td></tr>
+          <tr style="border-top:1px solid #1e2a3a"><td><strong style="color:#f1f5f9">Conquista Total</strong></td><td colspan="2"></td><td style="color:${atgColor(d.ATG_CONQUISTA)};font-weight:800;font-family:'Oswald',sans-serif;font-size:16px">${d.ATG_CONQUISTA}%</td></tr>
+        </table>
+      </div>
+      <div class="box">
+        <div class="box-title">Detalhamento — MAS (Faixas de TPV)</div>
+        <div class="box-sub">Sellers por faixa de volume · +0,5 por SWE/OFN</div>
+        <table class="bk-table">
+          <tr><th>Faixa TPV</th><th>Mult.</th><th>Qtd.</th><th>Ponderado</th></tr>
+          <tr><td>Não Aderente (&lt;20K)</td><td>0</td><td>${d.MAS_FAIXA_1}</td><td style="color:#ef4444">0</td></tr>
+          <tr><td>20K–29,9K</td><td>0,75</td><td>${d.MAS_FAIXA_2}</td><td>${(d.MAS_FAIXA_2*0.75).toFixed(2)}</td></tr>
+          <tr><td>30K–74,9K</td><td>2,0</td><td>${d.MAS_FAIXA_3}</td><td>${(d.MAS_FAIXA_3*2).toFixed(2)}</td></tr>
+          <tr><td>75K–99,9K</td><td>2,5</td><td>${d.MAS_FAIXA_4}</td><td>${(d.MAS_FAIXA_4*2.5).toFixed(2)}</td></tr>
+          <tr><td>&gt;100K</td><td>3,0</td><td>${d.MAS_FAIXA_5}</td><td>${(d.MAS_FAIXA_5*3).toFixed(2)}</td></tr>
+          <tr style="border-top:1px solid #1e2a3a"><td><strong style="color:#f1f5f9">Total Ponderado</strong></td><td></td><td>${d.TOTAL_MAS}</td><td style="color:${atgColor(d.ATG_MAS)};font-weight:700">${d.TOTAL_MAS_POND||0} / ${d.M_MAS}</td></tr>
+        </table>
+      </div>
+    </div>
+    <div class="box">
+      <div class="box-title">Detalhamento — TPV por Modalidade</div>
+      <div class="box-sub">Parcelado rende 2× · Crédito 1× · Débito/PIX 0,5× na ponderação</div>
+      <table class="bk-table">
+        <tr><th>Modalidade</th><th>Volume Real</th><th>Ponderado</th><th>Receita Est.</th><th>Share</th></tr>
+        <tr><td>Parcelado 🟢 (2×)</td><td>${fmtCur(d.TPV_PARCELADO)}</td><td style="color:#00d97e;font-weight:700">${fmtCur(d.TPV_PARCELADO_POND)}</td><td>${fmtCur(d.TPV_PARCELADO*TAKE_PARC)}</td><td>${pctParc}%</td></tr>
+        <tr><td>Crédito 1× (1×)</td><td>${fmtCur(d.TPV_CREDITO1X)}</td><td>${fmtCur(d.TPV_CREDITO1X_POND)}</td><td>${fmtCur(d.TPV_CREDITO1X*TAKE_CRED)}</td><td>${pctCred}%</td></tr>
+        <tr><td>Débito/PIX/AM (0,5×)</td><td>${fmtCur(d.TPV_DEBITO)}</td><td>${fmtCur(d.TPV_DEBITO_POND)}</td><td>${fmtCur(d.TPV_DEBITO*TAKE_DEB)}</td><td>${pctDeb}%</td></tr>
+        <tr style="border-top:1px solid #1e2a3a"><td><strong style="color:#f1f5f9">Total</strong></td><td style="font-weight:700">${fmtCur(d.TPV_TOTAL)}</td><td style="color:${atgColor(d.ATG_TPV)};font-weight:700">${fmtCur(d.TPV_DEBITO_POND+d.TPV_CREDITO1X_POND+d.TPV_PARCELADO_POND)}</td><td style="font-weight:700">${fmtCur(d.CURRENT_RECEITA)}</td><td>Meta: ${fmtCur(d.M_TPV)}</td></tr>
+      </table>
+    </div>`;
+
+  // Radar chart
+  currentCharts.radar=new Chart(document.getElementById('radar-chart'),{type:'radar',
+    data:{labels:Object.keys(skills),datasets:[{label:'Atingimento',data:Object.values(skills),borderColor:t.color,backgroundColor:t.color+'22',pointBackgroundColor:t.color,borderWidth:2}]},
+    options:{responsive:true,plugins:{legend:{display:false}},
+      scales:{r:{min:0,max:200,ticks:{color:TC,backdropColor:'transparent',stepSize:50,font:{family:'Barlow',size:10}},grid:{color:GC},pointLabels:{color:'#94a3b8',font:{family:'Barlow',size:11}}}}}
+  });
+
+  // Peso chart
+  const contribution=[
+    {l:'Conquista (10%)',v:clamp(d.ATG_CONQUISTA,0,200)*0.10,c:'#00b1ea'},
+    {l:'MAS (30%)',v:clamp(d.ATG_MAS,0,200)*0.30,c:'#a78bfa'},
+    {l:'TPV (35%)',v:clamp(d.ATG_TPV,0,200)*0.35,c:'#f5c842'},
+    {l:'Pricing (25%)',v:clamp(d.ATG_PRICING,0,200)*0.25,c:'#00d97e'},
+  ];
+  currentCharts.peso=new Chart(document.getElementById('peso-chart'),{type:'bar',
+    data:{labels:contribution.map(c=>c.l),datasets:[{data:contribution.map(c=>parseFloat(c.v.toFixed(1))),backgroundColor:contribution.map(c=>c.c+'cc'),borderRadius:5}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`Contribuição: ${ctx.parsed.x.toFixed(1)} pp`}}},
+      scales:{x:{ticks:{color:TC,font:{family:'Barlow'},callback:v=>v+'pp'},grid:{color:GC}},y:{ticks:{color:'#94a3b8',font:{family:'Barlow',size:11}},grid:{color:GC}}}}
+  });
+}
+
+// ═══ TAB: DIAGNÓSTICO ═══
+function renderDiagnostico(d) {
+  const t = tierInfo(d.ATG_PERFORMANCE);
+  const gaps=[
+    {k:'Conquista',v:d.ATG_CONQUISTA,delta:100-d.ATG_CONQUISTA},
+    {k:'MAS',v:d.ATG_MAS,delta:100-d.ATG_MAS},
+    {k:'TPV',v:d.ATG_TPV,delta:100-d.ATG_TPV},
+    {k:'Pricing',v:d.ATG_PRICING,delta:100-d.ATG_PRICING},
+    {k:'PRI Final',v:d.ATG_PRI_FINAL,delta:100-d.ATG_PRI_FINAL},
+  ].sort((a,b)=>b.delta-a.delta);
+  const critical=gaps[0];
+
+  const actions=buildActions(d);
+  const checkins=buildCheckins(d);
+
+  document.getElementById('tab-diagnostico').innerHTML=`
+    <div class="box" style="border-color:${t.color}44">
+      <div class="box-title">Postura do Líder</div>
+      <div class="posture-box" style="--tc:${t.color};border-left-color:${t.color}">${t.posture}</div>
+      <div class="box-title" style="margin-top:16px">Rituais Recomendados</div>
+      <div style="margin-top:8px">${checkins.map(c=>`<span style="display:inline-block;background:#00b1ea18;border:1px solid #00b1ea44;color:#00b1ea;border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;margin:3px">${c}</span>`).join('')}</div>
+    </div>
+    <div class="box">
+      <div class="box-title">Gaps por Pilar</div>
+      <div class="box-sub">Gap crítico: <strong style="color:${atgColor(critical.v)}">${critical.k} (${critical.v}%)</strong> — ${critical.delta>0?`faltam ${critical.delta.toFixed(0)} pp para a meta`:'acima da meta ✓'}</div>
+      <table class="bk-table">
+        <tr><th>Pilar</th><th>ATG Atual</th><th>Gap p/ 100%</th><th>Impacto no MÁXIMO</th></tr>
+        ${gaps.map(g=>{
+          const w={Conquista:0.10,MAS:0.30,TPV:0.35,Pricing:0.25,'PRI Final':0}[g.k]||0;
+          return`<tr>
+            <td style="color:#f1f5f9;font-weight:600">${g.k}</td>
+            <td style="color:${atgColor(g.v)};font-weight:700">${g.v}%</td>
+            <td style="color:${g.delta>0?'#ef4444':'#00d97e'};font-weight:600">${g.delta>0?'+'+Math.round(g.delta)+' pp':'✓ Meta'}</td>
+            <td style="color:#94a3b8">${w>0?(g.delta*w).toFixed(1)+' pp no MÁXIMO':'-'}</td>
+          </tr>`;
+        }).join('')}
+      </table>
+    </div>
+    <div class="box">
+      <div class="box-title">Ações Prioritárias</div>
+      <div class="box-sub">Baseado no diagnóstico de gaps e contexto da operação FDVP</div>
+      <div class="action-list">${actions.map(a=>`<div class="action-item"><span class="action-icon">${a.icon}</span><div>${a.text}</div></div>`).join('')}</div>
+    </div>`;
+}
+
+function buildActions(d) {
+  const acts=[];
+  if(d.ATG_CONQUISTA<70){
+    const gap=d.M_CONQUISTA-d.QTD_CONQUISTA;
+    acts.push({icon:'🏪',text:`<strong style="color:#e2e8f0">Conquista Crítica (${d.ATG_CONQUISTA}%)</strong> — Faltam ${gap>0?gap+' sellers':0} para bater a meta de ${d.M_CONQUISTA}. Revisar rota: priorizar CNPJ com faturamento >R$30k/mês, segmentos vestuário, construção e veículos. Retomar leads abertos no FAST sem evolução.`});
+    acts.push({icon:'📍',text:`<strong style="color:#e2e8f0">Acompanhamento em Campo</strong> — Mapear gargalo: é na abordagem, qualificação ou fechamento? Identificar se é questão de capacidade ou atitude antes de direcionar.`});
+  } else if(d.ATG_CONQUISTA<100){
+    acts.push({icon:'🏪',text:`<strong style="color:#e2e8f0">Conquista em Desenvolvimento (${d.ATG_CONQUISTA}%)</strong> — ${d.M_CONQUISTA-d.QTD_CONQUISTA} seller(s) para fechar a meta. Reduzir tempo em prospects frios. Usar Link de Pagamento como argumento de entrada em sellers high ticket.`});
+  } else {
+    acts.push({icon:'✅',text:`<strong style="color:#e2e8f0">Conquista On Track (${d.ATG_CONQUISTA}%)</strong> — Manter cadência. Priorizar sellers com perfil de parcelado para impactar PRI TPV e Pricing.`});
+  }
+
+  if(d.ATG_MAS<70){
+    acts.push({icon:'🔗',text:`<strong style="color:#e2e8f0">MAS Crítico (${d.ATG_MAS}%)</strong> — Cross-sell abaixo do esperado (ponderado ${d.TOTAL_MAS_POND||0}/${d.M_MAS}). Em cada visita: apresentar Conta PJ + PIX + Point TAP. Usar Mercado Crédito como âncora para sellers com necessidade de capital de giro. Focar em faixa 3+ (R$30k+) para maximizar multiplicador.`});
+  } else if(d.ATG_MAS<100){
+    acts.push({icon:'🔗',text:`<strong style="color:#e2e8f0">MAS em Desenvolvimento (${d.ATG_MAS}%)</strong> — Intensificar cross-sell nos sellers recém-conquistados. Verificar elegíveis para OFN (Open Finance) e SWE — cada um vale +0,5 no ponderado.`});
+  } else {
+    acts.push({icon:'✅',text:`<strong style="color:#e2e8f0">MAS On Track (${d.ATG_MAS}%)</strong> — Referência em cross-sell. Pode apoiar o time em capacitação de abordagem de produtos.`});
+  }
+
+  const pctParc = d.TPV_TOTAL>0?Math.round(d.TPV_PARCELADO/d.TPV_TOTAL*100):0;
+  if(d.ATG_TPV<70){
+    acts.push({icon:'💳',text:`<strong style="color:#e2e8f0">TPV Crítico (${d.ATG_TPV}%)</strong> — ${fmtCur(d.TPV_TOTAL)} vs. meta ${fmtCur(d.M_TPV)}. Mix atual: ${pctParc}% parcelado. Requalificar carteira: sellers com baixo TPV podem ter volume concentrado em concorrente. Usar D0 + taxa competitiva para migração de volume. Priorizar parcelado para aumentar ponderado.`});
+  } else if(d.ATG_TPV<100){
+    acts.push({icon:'💳',text:`<strong style="color:#e2e8f0">TPV em Desenvolvimento (${d.ATG_TPV}%)</strong> — Identificar top 3 sellers com maior potencial de crescimento. Acionar acompanhamento pós-venda para garantir uso da maquininha como principal meio.`});
+  } else {
+    acts.push({icon:'✅',text:`<strong style="color:#e2e8f0">TPV On Track (${d.ATG_TPV}%)</strong> — Garantir sustentação. Foco em qualidade de carteira e migração de volume débito → parcelado para melhorar Pricing.`});
+  }
+
+  if(d.ATG_PRI_FINAL<70){
+    acts.push({icon:'📲',text:`<strong style="color:#e2e8f0">PRI Final Baixo (${d.ATG_PRI_FINAL}%)</strong> — Sellers conquistados não estão sendo ativados adequadamente. Agendar visita de ativação nos primeiros 7 dias após conquista. Verificar no CX One se maquininha foi configurada e está sendo usada.`});
+  }
+
+  if(d.ATG_CONQUISTA>=80&&d.ATG_TPV<60){
+    acts.push({icon:'⚠️',text:`<strong style="color:#e2e8f0">Alerta: Qualidade de Carteira</strong> — Alta Conquista (${d.ATG_CONQUISTA}%) com TPV baixo (${d.ATG_TPV}%) indica sellers de volume baixo sendo captados. Revisar perfil de prospecção: focar CNPJ acima de R$30k/mês, evitar à vista puro (bares, restaurantes, conveniência).`});
+  }
+  return acts;
+}
+
+function buildCheckins(d) {
+  if(d.ATG_PERFORMANCE>=100) return ['Check-in semanal','Reconhecimento público','Desafio de nova meta'];
+  if(d.ATG_PERFORMANCE>=70)  return ['Check-in 3×/semana','1:1 de alinhamento','Acompanhamento em rota (1×)'];
+  return ['Check-in diário','Acompanhamento em rota (2×/sem)','1:1 estruturado','Plano de ação formalizado','Diagnóstico de contexto externo'];
+}
+
+// ═══ TAB: SIMULADOR ═══
+let simState = {};
+
+function renderSimulador(d) {
+  // Initial sim state = current values
+  simState = {
+    conq_point: d.QTD_CONQUISTA,
+    m_conq: d.M_CONQUISTA,
+    conq_pix: d.QTD_PIX||0,
+    m_pix: d.M_CHAVE_PIX||0,
+    mas_f1: d.MAS_FAIXA_1,
+    mas_f2: d.MAS_FAIXA_2,
+    mas_f3: d.MAS_FAIXA_3,
+    mas_f4: d.MAS_FAIXA_4,
+    mas_f5: d.MAS_FAIXA_5,
+    mas_swe: 0, mas_ofn: 0,
+    m_mas: d.M_MAS,
+    tpv_deb: d.TPV_DEBITO,
+    tpv_cred: d.TPV_CREDITO1X,
+    tpv_parc: d.TPV_PARCELADO,
+    m_tpv: d.M_TPV,
+    m_pricing: d.M_PRICING,
+    d: d,
+  };
+
+  document.getElementById('tab-simulador').innerHTML=`
+    <div style="margin-bottom:12px">
+      <div class="sim-scenario-row" id="scenario-row">
+        <div style="font-size:10px;color:#475569;text-transform:uppercase;letter-spacing:1px;font-weight:700;align-self:center;margin-right:4px">Cenários:</div>
+        <button class="sim-scenario-btn" onclick="applyScenario(70)">Meta 70%</button>
+        <button class="sim-scenario-btn" onclick="applyScenario(90)">Meta 90%</button>
+        <button class="sim-scenario-btn" onclick="applyScenario(100)">Meta 100%</button>
+        <button class="sim-scenario-btn" onclick="applyScenario(120)">Meta 120% 🏆</button>
+        <button class="sim-scenario-btn" onclick="resetSim()">↺ Atual</button>
+      </div>
+    </div>
+    <div class="sim-result">
+      <div class="sim-result-label">MÁXIMO Projetado</div>
+      <div class="sim-result-val" id="sim-perf-val">${d.ATG_PERFORMANCE}%</div>
+      <div class="sim-result-delta" id="sim-perf-delta"></div>
+      <div class="sim-thresholds" id="sim-thresholds"></div>
+    </div>
+    <div class="sim-grid">
+      <!-- CONQUISTA -->
+      <div class="sim-card">
+        <div class="sim-card-title">
+          <div>
+            <div class="sim-weight">Conquista · Peso 10%</div>
+            <div class="sim-card-label">Conquista de Sellers</div>
+          </div>
+          <div class="sim-card-val" id="sv-conq" style="color:${atgColor(d.ATG_CONQUISTA)}">${d.ATG_CONQUISTA}%</div>
+        </div>
+        <div class="sim-slider-wrap">
+          <div class="sim-slider-row">
+            <label>Point (70%)</label>
+            <input type="range" id="sl-conq-point" min="0" max="${Math.max(d.M_CONQUISTA*2,4)}" step="1" value="${d.QTD_CONQUISTA}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-cp">${d.QTD_CONQUISTA}/${d.M_CONQUISTA}</span>
+          </div>
+          <div class="sim-slider-row">
+            <label>PIX (30%)</label>
+            <input type="range" id="sl-conq-pix" min="0" max="${Math.max((d.M_CHAVE_PIX||3)*2,6)}" step="1" value="${d.QTD_PIX||0}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-cpix">${d.QTD_PIX||0}/${d.M_CHAVE_PIX||'-'}</span>
+          </div>
+        </div>
+        <div class="sim-mini-bar"><div class="sim-mini-fill" id="bar-conq" style="width:${Math.min(d.ATG_CONQUISTA,100)}%;background:#00b1ea"></div></div>
+        <div class="sim-impact" id="need-conq"></div>
+      </div>
+      <!-- MAS -->
+      <div class="sim-card">
+        <div class="sim-card-title">
+          <div>
+            <div class="sim-weight">MAS · Peso 30%</div>
+            <div class="sim-card-label">Sellers por Faixa de TPV</div>
+          </div>
+          <div class="sim-card-val" id="sv-mas" style="color:${atgColor(d.ATG_MAS)}">${d.ATG_MAS}%</div>
+        </div>
+        <div class="sim-slider-wrap">
+          ${[['f1','Não adere (0×)',d.MAS_FAIXA_1,0],['f2','20K–30K (0,75×)',d.MAS_FAIXA_2,20],['f3','30K–75K (2×)',d.MAS_FAIXA_3,20],['f4','75K–100K (2,5×)',d.MAS_FAIXA_4,10],['f5','>100K (3×)',d.MAS_FAIXA_5,10]].map(([id,lbl,cur,mx])=>`
+          <div class="sim-slider-row">
+            <label>${lbl.split('(')[0].trim()}</label>
+            <input type="range" id="sl-mas-${id}" min="0" max="${Math.max(cur+mx,10)}" step="1" value="${cur}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-m${id}">${cur}</span>
+          </div>`).join('')}
+          <div class="sim-slider-row" style="margin-top:4px;border-top:1px solid #1a2535;padding-top:6px">
+            <label>SWE/OFN (+0,5)</label>
+            <input type="range" id="sl-mas-extra" min="0" max="20" step="1" value="0" oninput="onSimChange()"/>
+            <span class="sval" id="sv-mextra">0</span>
+          </div>
+        </div>
+        <div class="sim-mini-bar"><div class="sim-mini-fill" id="bar-mas" style="width:${Math.min(d.ATG_MAS,100)}%;background:#a78bfa"></div></div>
+        <div class="sim-impact" id="need-mas">Meta: ${d.M_MAS} ponderado</div>
+      </div>
+      <!-- TPV -->
+      <div class="sim-card">
+        <div class="sim-card-title">
+          <div>
+            <div class="sim-weight">TPV · Peso 35%</div>
+            <div class="sim-card-label">Volume de Pagamentos</div>
+          </div>
+          <div class="sim-card-val" id="sv-tpv" style="color:${atgColor(d.ATG_TPV)}">${d.ATG_TPV}%</div>
+        </div>
+        <div class="sim-slider-wrap">
+          <div class="sim-slider-row">
+            <label>Parcelado (2×)</label>
+            <input type="range" id="sl-parc" min="0" max="${Math.max(d.TPV_PARCELADO*3,d.M_TPV)}" step="1000" value="${d.TPV_PARCELADO}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-parc">${fmtCur(d.TPV_PARCELADO)}</span>
+          </div>
+          <div class="sim-slider-row">
+            <label>Crédito 1× (1×)</label>
+            <input type="range" id="sl-cred" min="0" max="${Math.max(d.TPV_CREDITO1X*3,d.M_TPV*0.5)}" step="1000" value="${d.TPV_CREDITO1X}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-cred">${fmtCur(d.TPV_CREDITO1X)}</span>
+          </div>
+          <div class="sim-slider-row">
+            <label>Débito/PIX (0,5×)</label>
+            <input type="range" id="sl-deb" min="0" max="${Math.max(d.TPV_DEBITO*3,d.M_TPV*0.5)}" step="1000" value="${d.TPV_DEBITO}" oninput="onSimChange()"/>
+            <span class="sval" id="sv-deb">${fmtCur(d.TPV_DEBITO)}</span>
+          </div>
+        </div>
+        <div class="sim-mini-bar"><div class="sim-mini-fill" id="bar-tpv" style="width:${Math.min(d.ATG_TPV,100)}%;background:#f5c842"></div></div>
+        <div class="sim-impact" id="need-tpv">Meta: ${fmtCur(d.M_TPV)} ponderado</div>
+      </div>
+      <!-- PRICING -->
+      <div class="sim-card">
+        <div class="sim-card-title">
+          <div>
+            <div class="sim-weight">Pricing · Peso 25%</div>
+            <div class="sim-card-label">Receita Bruta (Take Rate)</div>
+          </div>
+          <div class="sim-card-val" id="sv-pricing" style="color:${atgColor(d.ATG_PRICING)}">${d.ATG_PRICING}%</div>
+        </div>
+        <div style="font-size:11px;color:#475569;margin-bottom:10px;line-height:1.7">
+          Calculado automaticamente pelo mix de TPV.<br/>
+          <span style="color:#00d97e">Parcelado</span> gera mais receita: ~${(TAKE_PARC*100).toFixed(1)}% take rate<br/>
+          <span style="color:#00b1ea">Crédito 1×</span>: ~${(TAKE_CRED*100).toFixed(1)}% · <span style="color:#3b82f6">Débito</span>: ~${(TAKE_DEB*100).toFixed(1)}%
+        </div>
+        <div style="background:#0f1623;border:1px solid #1e2a3a;border-radius:8px;padding:10px 12px;font-size:11px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:#475569">Receita Estimada</span><span id="sv-receita" style="color:#e2e8f0;font-weight:700">${fmtCur(d.CURRENT_RECEITA)}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#475569">Meta Receita</span><span style="color:#64748b">${fmtCur(d.M_PRICING)}</span></div>
+        </div>
+        <div class="sim-mini-bar" style="margin-top:10px"><div class="sim-mini-fill" id="bar-pricing" style="width:${Math.min(d.ATG_PRICING,100)}%;background:#00d97e"></div></div>
+        <div class="sim-impact" id="need-pricing">💡 Aumentar parcelado é o caminho mais rápido para melhorar o Pricing</div>
+      </div>
+    </div>
+    <!-- O QUE FAZER PARA CHEGAR LÁ -->
+    <div class="box" id="sim-action-box">
+      <div class="box-title">🧭 O Que Fazer Para Atingir a Meta</div>
+      <div id="sim-action-content"></div>
+    </div>`;
+
+  updateSim();
+}
+
+function onSimChange() {
+  // Read all sliders
+  const s = simState;
+  s.conq_point = +document.getElementById('sl-conq-point').value;
+  s.conq_pix   = +document.getElementById('sl-conq-pix').value;
+  s.mas_f1 = +document.getElementById('sl-mas-f1').value;
+  s.mas_f2 = +document.getElementById('sl-mas-f2').value;
+  s.mas_f3 = +document.getElementById('sl-mas-f3').value;
+  s.mas_f4 = +document.getElementById('sl-mas-f4').value;
+  s.mas_f5 = +document.getElementById('sl-mas-f5').value;
+  s.mas_extra = +document.getElementById('sl-mas-extra').value;
+  s.tpv_parc = +document.getElementById('sl-parc').value;
+  s.tpv_cred = +document.getElementById('sl-cred').value;
+  s.tpv_deb  = +document.getElementById('sl-deb').value;
+
+  // Update display values
+  document.getElementById('sv-cp').textContent    = s.conq_point+'/'+s.m_conq;
+  document.getElementById('sv-cpix').textContent  = s.conq_pix+'/'+(s.m_pix||'-');
+  ['f1','f2','f3','f4','f5'].forEach(f=>{ document.getElementById('sv-m'+f).textContent=s['mas_'+f]; });
+  document.getElementById('sv-mextra').textContent = s.mas_extra||0;
+  document.getElementById('sv-parc').textContent = fmtCur(s.tpv_parc);
+  document.getElementById('sv-cred').textContent = fmtCur(s.tpv_cred);
+  document.getElementById('sv-deb').textContent  = fmtCur(s.tpv_deb);
+
+  updateSim();
+}
+
+function calcSim(s) {
+  // Conquista
+  const atg_conq_point = s.m_conq>0 ? (s.conq_point/s.m_conq)*100 : 0;
+  const atg_conq_pix   = s.m_pix>0  ? (s.conq_pix/s.m_pix)*100    : 0;
+  const atg_conq = s.m_pix>0 ? atg_conq_point*0.7 + atg_conq_pix*0.3 : atg_conq_point;
+
+  // MAS
+  const pondMAS = s.mas_f2*0.75 + s.mas_f3*2 + s.mas_f4*2.5 + s.mas_f5*3 + (s.mas_extra||0)*0.5;
+  const atg_mas = s.m_mas>0 ? (pondMAS/s.m_mas)*100 : 0;
+
+  // TPV
+  const pondTPV = s.tpv_deb*0.5 + s.tpv_cred*1 + s.tpv_parc*2;
+  const atg_tpv = s.m_tpv>0 ? (pondTPV/s.m_tpv)*100 : 0;
+
+  // Pricing
+  const receita = s.tpv_deb*TAKE_DEB + s.tpv_cred*TAKE_CRED + s.tpv_parc*TAKE_PARC;
+  const atg_pricing = s.m_pricing>0 ? (receita/s.m_pricing)*100 : 0;
+
+  // MÁXIMO
+  const atg_perf = clamp(atg_conq,0,200)*WEIGHTS.conquista +
+                   clamp(atg_mas,0,200)*WEIGHTS.mas +
+                   clamp(atg_tpv,0,200)*WEIGHTS.tpv +
+                   clamp(atg_pricing,0,200)*WEIGHTS.pricing;
+
+  return {atg_conq,atg_mas,atg_tpv,atg_pricing,atg_perf,pondMAS,pondTPV,receita};
+}
+
+function updateSim() {
+  const r = calcSim(simState);
+  const base = simState.d.ATG_PERFORMANCE;
+  const delta = r.atg_perf - base;
+
+  // Main result
+  const perfEl = document.getElementById('sim-perf-val');
+  const perfVal = Math.round(r.atg_perf);
+  perfEl.textContent = perfVal+'%';
+  perfEl.style.color = atgColor(perfVal);
+
+  const deltaEl = document.getElementById('sim-perf-delta');
+  if(Math.abs(delta)>0.1){
+    deltaEl.textContent = (delta>0?'▲ +':'▼ ')+delta.toFixed(1)+'pp vs. atual';
+    deltaEl.style.color = delta>0?'#00d97e':'#ef4444';
+  } else {
+    deltaEl.textContent = '= Estado atual';
+    deltaEl.style.color = '#475569';
+  }
+
+  // Thresholds
+  const thresholds = [70,90,100,120];
+  document.getElementById('sim-thresholds').innerHTML = thresholds.map(t=>{
+    const gap = t - r.atg_perf;
+    const color = gap<=0?'#00d97e':gap<=15?'#f5c842':'#ef4444';
+    return `<div class="sim-thresh" style="color:${color};border-color:${color}44;background:${color}11">${t}%: ${gap<=0?'✓ Atingido':'falta '+gap.toFixed(1)+'pp'}</div>`;
+  }).join('');
+
+  // KPI values
+  const setKPI = (id,barId,val,fmt)=>{
+    const el=document.getElementById(id); if(!el)return;
+    el.textContent=fmt?fmt(val):Math.round(val)+'%';
+    el.style.color=atgColor(val);
+    const bar=document.getElementById(barId); if(bar)bar.style.width=Math.min(val,100)+'%';
+  };
+  setKPI('sv-conq','bar-conq',r.atg_conq);
+  setKPI('sv-mas','bar-mas',r.atg_mas);
+  setKPI('sv-tpv','bar-tpv',r.atg_tpv);
+  setKPI('sv-pricing','bar-pricing',r.atg_pricing);
+
+  const recEl=document.getElementById('sv-receita'); if(recEl)recEl.textContent=fmtCur(r.receita);
+  const needMas=document.getElementById('need-mas'); if(needMas)needMas.textContent=`Ponderado: ${r.pondMAS.toFixed(2)} / ${simState.m_mas} · ATG ${Math.round(r.atg_mas)}%`;
+  const needTpv=document.getElementById('need-tpv'); if(needTpv)needTpv.textContent=`Pond.: ${fmtCur(r.pondTPV)} / meta ${fmtCur(simState.m_tpv)} · ATG ${Math.round(r.atg_tpv)}%`;
+
+  // Action content
+  const ac=document.getElementById('sim-action-content');
+  if(ac){
+    const lines=[];
+    if(r.atg_conq<100){const need=Math.ceil((simState.m_conq-simState.conq_point));lines.push(`<div class="need-box">🏪 <strong>Conquista:</strong> mais ${need>0?need:0} seller(s) com Point para bater a meta. Cada seller equivale a ~${(100/simState.m_conq).toFixed(0)}pp no pilar.</div>`);}
+    if(r.atg_mas<100){const pondNeeded=(simState.m_mas-r.pondMAS);lines.push(`<div class="need-box">🔗 <strong>MAS:</strong> precisa de mais <strong>${pondNeeded.toFixed(2)} ponderado</strong>. Exemplo: ${Math.ceil(pondNeeded/2)} seller(s) na faixa 30–75K (mult 2×), ou ${Math.ceil(pondNeeded/3)} seller(s) acima de 100K (mult 3×).</div>`);}
+    if(r.atg_tpv<100){const pondNeeded=simState.m_tpv-r.pondTPV;const parcNeeded=pondNeeded/2;lines.push(`<div class="need-box">💳 <strong>TPV:</strong> precisa de mais <strong>${fmtCur(pondNeeded)} ponderado</strong>. Via parcelado: +${fmtCur(parcNeeded)} real (mais eficiente, multiplica por 2×). Via débito: +${fmtCur(pondNeeded/0.5)} real (menos eficiente, 0,5×).</div>`);}
+    if(r.atg_pricing<100){const recNeeded=simState.m_pricing-r.receita;const parcNeed=recNeeded/TAKE_PARC;lines.push(`<div class="need-box">📊 <strong>Pricing:</strong> precisa de mais <strong>${fmtCur(recNeeded)} em receita</strong>. Via parcelado: +${fmtCur(parcNeed)} em volume parcelado (take rate ~${(TAKE_PARC*100).toFixed(1)}%).</div>`);}
+    if(r.atg_perf>=100)lines.push(`<div class="need-box" style="border-color:#00d97e44;background:#00d97e08">🏆 <strong style="color:#00d97e">Meta atingida!</strong> Projeção de ${Math.round(r.atg_perf)}% de performance. Avalie oportunidades para ultrapassar 120% e garantir o bônus extra.</div>`);
+    ac.innerHTML=lines.join('') || '<div style="color:#475569;font-size:12px">Ajuste os sliders para ver as recomendações.</div>';
+  }
+}
+
+function applyScenario(target) {
+  // Adjust each pillar proportionally to reach target
+  const d = simState.d;
+  const factor = target / (d.ATG_PERFORMANCE || 1);
+  const scale = v => Math.round(v * factor);
+
+  document.getElementById('sl-conq-point').value = clamp(scale(d.QTD_CONQUISTA), 0, d.M_CONQUISTA*2);
+  document.getElementById('sl-conq-pix').value   = clamp(scale(d.QTD_PIX||0), 0, (d.M_CHAVE_PIX||3)*2);
+  document.getElementById('sl-mas-f1').value = d.MAS_FAIXA_1;
+  document.getElementById('sl-mas-f2').value = clamp(scale(d.MAS_FAIXA_2),0,30);
+  document.getElementById('sl-mas-f3').value = clamp(scale(d.MAS_FAIXA_3),0,30);
+  document.getElementById('sl-mas-f4').value = clamp(scale(d.MAS_FAIXA_4),0,20);
+  document.getElementById('sl-mas-f5').value = clamp(scale(d.MAS_FAIXA_5),0,20);
+  document.getElementById('sl-mas-extra').value = 0;
+  document.getElementById('sl-parc').value = clamp(scale(d.TPV_PARCELADO), 0, d.M_TPV);
+  document.getElementById('sl-cred').value = clamp(scale(d.TPV_CREDITO1X), 0, d.M_TPV*0.5);
+  document.getElementById('sl-deb').value  = clamp(scale(d.TPV_DEBITO), 0, d.M_TPV*0.5);
+  document.querySelectorAll('.sim-scenario-btn').forEach(b=>b.classList.remove('active'));
+  event.target.classList.add('active');
+  onSimChange();
+}
+
+function resetSim() {
+  const d = simState.d;
+  document.getElementById('sl-conq-point').value = d.QTD_CONQUISTA;
+  document.getElementById('sl-conq-pix').value   = d.QTD_PIX||0;
+  document.getElementById('sl-mas-f1').value = d.MAS_FAIXA_1;
+  document.getElementById('sl-mas-f2').value = d.MAS_FAIXA_2;
+  document.getElementById('sl-mas-f3').value = d.MAS_FAIXA_3;
+  document.getElementById('sl-mas-f4').value = d.MAS_FAIXA_4;
+  document.getElementById('sl-mas-f5').value = d.MAS_FAIXA_5;
+  document.getElementById('sl-mas-extra').value = 0;
+  document.getElementById('sl-parc').value = d.TPV_PARCELADO;
+  document.getElementById('sl-cred').value = d.TPV_CREDITO1X;
+  document.getElementById('sl-deb').value  = d.TPV_DEBITO;
+  document.querySelectorAll('.sim-scenario-btn').forEach(b=>b.classList.remove('active'));
+  onSimChange();
+}
+
+// ═══════════════════ NAV ═══════════════════
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  btn.classList.add('active');
+}
+function resetAll() {
+  document.getElementById('personal-view').style.display='none';
+  document.getElementById('grid-view').style.display='block';
+}
+</script>
+</body>
+</html>
